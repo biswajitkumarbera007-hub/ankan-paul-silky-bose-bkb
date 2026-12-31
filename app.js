@@ -44,49 +44,72 @@
     return String(Math.max(0, Math.floor(num))).padStart(2, '0');
   }
 
+  const EXT_CONFIG = window.CLIENT_CONFIG || {};
+  const EXT_COUPLE = EXT_CONFIG.couple || {};
+  const EXT_WEDDING = EXT_CONFIG.wedding || {};
+  const EXT_ENTRANCE = EXT_CONFIG.entrance || {};
+  const EXT_MUSIC = EXT_CONFIG.music || {};
+
   function parseDateParts(isoDate) {
     const [y, m, d] = isoDate.split('-').map(Number);
     const dt = new Date(y, m - 1, d);
+    const countdownTime = EXT_WEDDING.countdownTime || '19:00:00+05:30';
     return {
       weekday: EN_WEEKDAYS[dt.getDay()].toUpperCase(),
       day: String(d),
       monthYear: `${EN_MONTHS[m - 1]} ${y}`,
       fullLabel: `${d} ${EN_MONTHS[m - 1]} ${y}`,
       shortLabel: `${EN_SHORT_WEEKDAYS[dt.getDay()]}, ${d} ${EN_SHORT_MONTHS[m - 1]} ${y}`,
-      targetTimestamp: new Date(`${isoDate}T19:00:00+05:30`).getTime(),
+      targetTimestamp: new Date(`${isoDate}T${countdownTime}`).getTime(),
     };
   }
 
   const DEFAULT_CONFIG = {
-    groomName: 'Ankan Paul',
-    brideName: 'Silky Bose',
-    groomParents: 'Late Mr. Ramendra Narayan Paul & Mrs. Namita Paul',
-    brideParents: 'Mr. Shyamal Kr. Bose & Mrs. Srabani Bose',
-    weddingDate: '2027-02-22',
-    mainVenue: 'JN Palace, Ghatsila',
-    hashtag: '#ForeverTogether',
+    groomName: EXT_COUPLE.groomName || 'Ankan Paul',
+    brideName: EXT_COUPLE.brideName || 'Silky Bose',
+    groomParents: EXT_COUPLE.groomParents || 'Late Mr. Ramendra Narayan Paul & Mrs. Namita Paul',
+    brideParents: EXT_COUPLE.brideParents || 'Mr. Shyamal Kr. Bose & Mrs. Srabani Bose',
+    groomPhoto: EXT_COUPLE.groomPhoto || 'assets/groom.jpg',
+    bridePhoto: EXT_COUPLE.bridePhoto || 'assets/bride.jpg',
+    coupleQuote:
+      EXT_COUPLE.coupleQuote ||
+      '“Two hearts, one beautiful journey — tied with a sacred thread and a garland of jasmine.”',
+    pageTitle: EXT_COUPLE.pageTitle || '',
+    metaDescription: EXT_COUPLE.metaDescription || '',
+    weddingDate: EXT_WEDDING.date || '2027-02-22',
+    mainVenue: EXT_WEDDING.mainVenue || 'JN Palace, Ghatsila',
+    hashtag: EXT_COUPLE.hashtag || '#ForeverTogether',
+    topMantra: EXT_ENTRANCE.topMantra || '|| SHRI GANESHAYA NAMAH ||',
+    leftDoorWord: EXT_ENTRANCE.leftDoorWord || 'SHUBH',
+    rightDoorWord: EXT_ENTRANCE.rightDoorWord || 'BIBAHO',
+    tapLabel: EXT_ENTRANCE.tapLabel || 'Tap to Open',
+    eyebrow: EXT_ENTRANCE.eyebrow || 'THE WEDDING INVITATION OF',
+    footerThanks: EXT_WEDDING.footerThanks || '“Thank You for Being Part of Our Celebration”',
+    footerPrimaryLabel: EXT_WEDDING.footerPrimaryLabel || 'Wedding',
+    footerSecondaryLine:
+      EXT_WEDDING.footerSecondaryLine ?? 'Wed, 24 Feb 2027 • Reception • Pride Plaza, Kolkata',
+    footerBrand: EXT_WEDDING.footerBrand || '✦ Wedding & Reception Invitation ✦',
   };
 
   const STORAGE_KEY = 'bengali_invite_config_en_v3';
   let stateConfig = { ...DEFAULT_CONFIG };
-  try {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved) stateConfig = { ...DEFAULT_CONFIG, ...JSON.parse(saved) };
-  } catch {
-    // Ignore storage unavailability
-  }
 
-  const GALLERY_PHOTOS = [
+  const DEFAULT_GALLERY_PHOTOS = [
     { src: 'assets/moment-4.jpg', caption: 'Pure Joy — Hand in Hand Forever' },
     { src: 'assets/moment-2.jpg', caption: 'The Promise — Under the Floral Arch' },
     { src: 'assets/moment-3.jpg', caption: 'Golden Glow — Smiling Under the Lights' },
     { src: 'assets/moment-1.jpg', caption: 'Quiet Moments — Together Beneath the Canopy' },
   ];
+  const GALLERY_PHOTOS =
+    Array.isArray(EXT_CONFIG.galleryPhotos) && EXT_CONFIG.galleryPhotos.length
+      ? EXT_CONFIG.galleryPhotos
+      : DEFAULT_GALLERY_PHOTOS;
 
-  const CEREMONIES = [
+  const DEFAULT_CEREMONIES = [
     {
       id: 'bibaho',
       title: 'Wedding',
+      rsvpLabel: 'Wedding (22 Feb)',
       desc: 'Shubho Drishti, Mala Badal, and Saat Paak under the floral Chadnatola mandap.',
       date: '22 February 2027',
       time: '7:00 PM',
@@ -95,10 +118,12 @@
       calStart: '20270222T190000',
       calEnd: '20270223T010000',
       usesMainDate: true,
+      defaultChecked: true,
     },
     {
       id: 'boubhat',
       title: 'Reception',
+      rsvpLabel: 'Reception (24 Feb)',
       desc: 'An elegant evening to greet the newlyweds and share a festive Boubhat feast.',
       date: '24 February 2027',
       time: '7:00 PM',
@@ -106,20 +131,35 @@
       mapQuery: 'Pride Plaza Hotel, Kolkata',
       calStart: '20270224T190000',
       calEnd: '20270224T230000',
+      defaultChecked: false,
     },
   ];
+  const CEREMONIES =
+    Array.isArray(EXT_CONFIG.events) && EXT_CONFIG.events.length
+      ? EXT_CONFIG.events
+      : DEFAULT_CEREMONIES;
 
   // ---------------------------------------------------------------------------
-  // 1. BACKGROUND WEDDING SONG (STARTS AT 10s & LOOPS FROM 10s)
+  // 1. BACKGROUND WEDDING SONG (STARTS AT CONFIGURED SECOND & LOOPS)
   // ---------------------------------------------------------------------------
-  const SONG_START_SEC = 10;
+  const SONG_START_SEC =
+    typeof EXT_MUSIC.startAtSeconds === 'number' && Number.isFinite(EXT_MUSIC.startAtSeconds)
+      ? Math.max(0, EXT_MUSIC.startAtSeconds)
+      : 10;
 
   class BengaliWeddingAudio {
     constructor() {
-      this.audio = document.getElementById('bg-wedding-audio') || new Audio('assets/wedding-song.mp3');
+      const songSrc = EXT_MUSIC.src || 'assets/wedding-song.mp3';
+      this.audio = document.getElementById('bg-wedding-audio') || new Audio(songSrc);
+      if (this.audio.getAttribute('src') !== songSrc) {
+        this.audio.src = songSrc;
+      }
       this.audio.preload = 'auto';
       this.audio.volume = 0;
-      this.targetVolume = 0.85;
+      this.targetVolume =
+        typeof EXT_MUSIC.volume === 'number' && Number.isFinite(EXT_MUSIC.volume)
+          ? Math.max(0, Math.min(1, EXT_MUSIC.volume))
+          : 0.85;
       this.isPlaying = false;
       this.needsStartSeek = true;
       this.fadeRaf = null;
@@ -1186,17 +1226,33 @@
   // ---------------------------------------------------------------------------
   const eventsList = document.getElementById('events-list');
   const routeTimelineWrap = document.getElementById('route-timeline-wrap');
+  const routeNodesWrap = document.getElementById('route-nodes');
   const routeCar = document.getElementById('route-car');
   const routeProgress = document.getElementById('route-track-progress');
-  const routeDots = Array.from(document.querySelectorAll('.route-dot'));
+  let routeDots = Array.from(document.querySelectorAll('.route-dot'));
+
+  function deriveCalendarRange(ceremony) {
+    if (ceremony.calStart && ceremony.calEnd) {
+      return { startStr: ceremony.calStart, endStr: ceremony.calEnd };
+    }
+    const parsed = Date.parse(ceremony.date || '');
+    if (!Number.isNaN(parsed)) {
+      const dt = new Date(parsed);
+      const ymd = `${dt.getFullYear()}${pad2(dt.getMonth() + 1)}${pad2(dt.getDate())}`;
+      return { startStr: `${ymd}T180000`, endStr: `${ymd}T230000` };
+    }
+    const fallbackYmd = stateConfig.weddingDate.replace(/-/g, '');
+    return { startStr: `${fallbackYmd}T180000`, endStr: `${fallbackYmd}T230000` };
+  }
 
   function buildCalendarUrl(ceremony, weddingDateParts) {
+    const derived = deriveCalendarRange(ceremony);
     const startStr = ceremony.usesMainDate
       ? `${stateConfig.weddingDate.replace(/-/g, '')}T190000`
-      : ceremony.calStart;
+      : derived.startStr;
     const endStr = ceremony.usesMainDate
       ? `${stateConfig.weddingDate.replace(/-/g, '')}T235900`
-      : ceremony.calEnd;
+      : derived.endStr;
     const venue = ceremony.usesMainDate ? stateConfig.mainVenue : ceremony.venue;
     const title = `${ceremony.title} — ${stateConfig.groomName} & ${stateConfig.brideName}`;
     const details = `${ceremony.desc} (${ceremony.usesMainDate ? weddingDateParts.fullLabel : ceremony.date})`;
@@ -1215,10 +1271,21 @@
     const dateParts = parseDateParts(stateConfig.weddingDate);
     eventsList.innerHTML = '';
 
+    if (routeNodesWrap) {
+      routeNodesWrap.innerHTML = '';
+      CEREMONIES.forEach((_, idx) => {
+        const dot = document.createElement('span');
+        dot.className = idx === 0 ? 'route-dot is-active' : 'route-dot';
+        dot.dataset.step = String(idx);
+        routeNodesWrap.appendChild(dot);
+      });
+      routeDots = Array.from(routeNodesWrap.querySelectorAll('.route-dot'));
+    }
+
     CEREMONIES.forEach((ev, idx) => {
       const displayDate = ev.usesMainDate ? dateParts.fullLabel : ev.date;
       const displayVenue = ev.usesMainDate ? stateConfig.mainVenue : ev.venue;
-      const mapsUrl = `https://maps.google.com/?q=${encodeURIComponent(displayVenue)}`;
+      const mapsUrl = `https://maps.google.com/?q=${encodeURIComponent(ev.mapQuery || displayVenue)}`;
       const calUrl = buildCalendarUrl(ev, dateParts);
 
       const card = document.createElement('article');
@@ -1335,19 +1402,79 @@
   const rsvpConfirmation = document.getElementById('rsvp-confirmation');
   const rsvpSummaryText = document.getElementById('rsvp-summary-text');
   const rsvpEditBtn = document.getElementById('rsvp-edit-btn');
-  const allEventsCb = rsvpForm.querySelector('input[value="all"]');
-  const eventCheckboxes = Array.from(
-    rsvpForm.querySelectorAll('input[name="rsvpEvents"]:not([value="all"])')
-  );
+  const rsvpEventsGrid = document.getElementById('rsvp-events-grid');
+  let allEventsCb = rsvpForm.querySelector('input[value="all"]');
+  let eventCheckboxes = [];
 
-  let isAttending = true;
-  let guestCount = 1;
+  function formatShortRsvpDate(dateStr) {
+    const parts = String(dateStr || '').trim().split(/\s+/);
+    if (parts.length >= 2) {
+      return `${parts[0]} ${parts[1].slice(0, 3)}`;
+    }
+    return '';
+  }
 
   function validateRsvpForm() {
     const hasName = rsvpNameInput.value.trim().length > 0;
     const hasEvents = !isAttending || eventCheckboxes.some((cb) => cb.checked);
     rsvpSubmitBtn.disabled = !(hasName && hasEvents);
   }
+
+  function renderRsvpEvents() {
+    if (!rsvpEventsGrid) return;
+    const dateParts = parseDateParts(stateConfig.weddingDate);
+    rsvpEventsGrid.innerHTML = '';
+
+    const allLabel = document.createElement('label');
+    allLabel.className = 'event-check-pill';
+    allLabel.innerHTML = `<input type="checkbox" name="rsvpEvents" value="all" /><span>All Events</span>`;
+    rsvpEventsGrid.appendChild(allLabel);
+    allEventsCb = allLabel.querySelector('input');
+
+    eventCheckboxes = [];
+    CEREMONIES.forEach((ev, idx) => {
+      const displayDate = ev.usesMainDate ? dateParts.fullLabel : ev.date;
+      const shortDate = formatShortRsvpDate(displayDate);
+      const labelText = ev.rsvpLabel || (shortDate ? `${ev.title} (${shortDate})` : ev.title);
+      const checked = typeof ev.defaultChecked === 'boolean' ? ev.defaultChecked : idx === 0;
+      const pill = document.createElement('label');
+      pill.className = 'event-check-pill';
+      const input = document.createElement('input');
+      input.type = 'checkbox';
+      input.name = 'rsvpEvents';
+      input.value = ev.id || `event-${idx + 1}`;
+      input.checked = checked;
+      const span = document.createElement('span');
+      span.textContent = labelText;
+      pill.appendChild(input);
+      pill.appendChild(span);
+      rsvpEventsGrid.appendChild(pill);
+      eventCheckboxes.push(input);
+    });
+
+    allEventsCb.checked = eventCheckboxes.length > 0 && eventCheckboxes.every((item) => item.checked);
+
+    allEventsCb.addEventListener('change', () => {
+      eventCheckboxes.forEach((cb) => {
+        cb.checked = allEventsCb.checked;
+      });
+      validateRsvpForm();
+    });
+
+    eventCheckboxes.forEach((cb) => {
+      cb.addEventListener('change', () => {
+        allEventsCb.checked = eventCheckboxes.every((item) => item.checked);
+        validateRsvpForm();
+      });
+    });
+
+    validateRsvpForm();
+  }
+
+  let isAttending = true;
+  let guestCount = 1;
+
+  renderRsvpEvents();
 
   attendanceBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -1359,20 +1486,6 @@
       });
       attendingDetails.hidden = !isAttending;
       guestCountGroup.hidden = !isAttending;
-      validateRsvpForm();
-    });
-  });
-
-  allEventsCb.addEventListener('change', () => {
-    eventCheckboxes.forEach((cb) => {
-      cb.checked = allEventsCb.checked;
-    });
-    validateRsvpForm();
-  });
-
-  eventCheckboxes.forEach((cb) => {
-    cb.addEventListener('change', () => {
-      allEventsCb.checked = eventCheckboxes.every((item) => item.checked);
       validateRsvpForm();
     });
   });
@@ -1414,7 +1527,7 @@
   // 8. INTERACTIVE VENUE MAP (LEAFLET + VECTOR FALLBACK)
   // ---------------------------------------------------------------------------
   const mapEl = document.getElementById('venue-map');
-  const MAP_VENUES = [
+  const DEFAULT_MAP_VENUES = [
     {
       id: 'ghatsila',
       coords: [22.5858, 86.473],
@@ -1422,9 +1535,7 @@
       tooltip: 'Wedding · 22 Feb · Ghatsila',
       name: 'JN Palace, Ghatsila',
       address: 'JN Palace, Ghatsila, East Singhbhum',
-      events: [
-        'Wedding: Mon, 22 Feb 2027 | 7:00 PM',
-      ],
+      events: ['Wedding: Mon, 22 Feb 2027 | 7:00 PM'],
       directionsUrl: 'https://maps.google.com/?q=JN+Palace,+Ghatsila',
       mapViewUrl: 'https://www.openstreetmap.org/?mlat=22.5858&mlon=86.4730#map=14/22.5858/86.4730',
     },
@@ -1435,13 +1546,15 @@
       tooltip: 'Reception · 24 Feb · Kolkata',
       name: 'Pride Plaza Hotel, Kolkata',
       address: 'Terminus Building, Action Area I, New Town, Kolkata 700156',
-      events: [
-        'Reception (Boubhat): Wed, 24 Feb 2027 | 7:00 PM',
-      ],
+      events: ['Reception (Boubhat): Wed, 24 Feb 2027 | 7:00 PM'],
       directionsUrl: 'https://maps.google.com/?q=Pride+Plaza+Hotel,+Kolkata',
       mapViewUrl: 'https://www.openstreetmap.org/?mlat=22.5784&mlon=88.4586#map=14/22.5784/88.4586',
     },
   ];
+  const MAP_VENUES =
+    Array.isArray(EXT_CONFIG.mapVenues) && EXT_CONFIG.mapVenues.length
+      ? EXT_CONFIG.mapVenues
+      : DEFAULT_MAP_VENUES;
 
   function buildPopupHtml(venue) {
     const items = venue.events.map((ev) => `<li>• ${ev}</li>`).join('');
@@ -1637,13 +1750,59 @@
       });
     });
 
+    if (stateConfig.pageTitle) {
+      document.title = stateConfig.pageTitle;
+    } else {
+      document.title = `${groomFirst} & ${brideFirst} — Bengali Royal Wedding Invitation`;
+    }
+    const metaDesc = document.querySelector('meta[name="description"]');
+    if (metaDesc && stateConfig.metaDescription) {
+      metaDesc.setAttribute('content', stateConfig.metaDescription);
+    }
+
+    const groomImg = document.getElementById('groom-photo-img');
+    if (groomImg && stateConfig.groomPhoto) {
+      groomImg.src = stateConfig.groomPhoto;
+      groomImg.alt = `The Groom ${stateConfig.groomName}`;
+    }
+    const brideImg = document.getElementById('bride-photo-img');
+    if (brideImg && stateConfig.bridePhoto) {
+      brideImg.src = stateConfig.bridePhoto;
+      brideImg.alt = `The Bride ${stateConfig.brideName}`;
+    }
+
+    const quoteEl = document.querySelector('.couple-quote');
+    if (quoteEl && stateConfig.coupleQuote) quoteEl.textContent = stateConfig.coupleQuote;
+
+    const mantraEl = document.querySelector('.door-top-mantra');
+    if (mantraEl) mantraEl.textContent = stateConfig.topMantra;
+    const leftDoorEl = document.querySelector('.door-emboss-left .door-script-word');
+    if (leftDoorEl) leftDoorEl.textContent = stateConfig.leftDoorWord;
+    const rightDoorEl = document.querySelector('.door-emboss-right .door-script-word');
+    if (rightDoorEl) rightDoorEl.textContent = stateConfig.rightDoorWord;
+    const tapLabelEl = document.querySelector('.door-tap-cta .tap-label');
+    if (tapLabelEl) tapLabelEl.textContent = stateConfig.tapLabel;
+    const eyebrowEl = document.querySelector('.hero-eyebrow');
+    if (eyebrowEl) eyebrowEl.textContent = stateConfig.eyebrow;
+
     document.getElementById('reveal-weekday').textContent = dateParts.weekday;
     document.getElementById('reveal-day').textContent = dateParts.day;
     document.getElementById('reveal-month-year').textContent = dateParts.monthYear;
-    document.getElementById('footer-date-text').textContent = `${dateParts.shortLabel} • Wedding`;
+    document.getElementById('footer-date-text').textContent = `${dateParts.shortLabel} • ${stateConfig.footerPrimaryLabel}`;
     document.getElementById('wax-monogram-text').textContent = `${groomFirst[0] || 'A'} & ${brideFirst[0] || 'S'}`;
 
+    const footerThanks = document.getElementById('footer-thanks-text');
+    if (footerThanks) footerThanks.textContent = stateConfig.footerThanks;
+    const footerSecondary = document.getElementById('footer-secondary-event');
+    if (footerSecondary) {
+      footerSecondary.textContent = stateConfig.footerSecondaryLine;
+      footerSecondary.hidden = !stateConfig.footerSecondaryLine;
+    }
+    const footerBrand = document.getElementById('footer-brand-text');
+    if (footerBrand) footerBrand.textContent = stateConfig.footerBrand;
+
     renderCeremonies();
+    renderRsvpEvents();
     updateRouteCarOnScroll();
     if (isRevealed) updateCountdownTick();
   }
