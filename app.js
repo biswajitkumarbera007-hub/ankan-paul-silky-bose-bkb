@@ -313,7 +313,8 @@
     });
 
     function resizeHeroCanvas() {
-      const rect = heroStage.getBoundingClientRect();
+      const targetEl = heroLiveCanvas.parentElement || heroStage;
+      const rect = targetEl.getBoundingClientRect();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       heroLiveCanvas.width = Math.max(1, Math.round(rect.width * dpr));
       heroLiveCanvas.height = Math.max(1, Math.round(rect.height * dpr));
@@ -323,6 +324,9 @@
 
     resizeHeroCanvas();
     window.addEventListener('resize', resizeHeroCanvas);
+    if (typeof ResizeObserver === 'function' && heroLiveCanvas.parentElement) {
+      new ResizeObserver(resizeHeroCanvas).observe(heroLiveCanvas.parentElement);
+    }
 
     function drawSingleCouplePose(targetCtx, img, cx, baseY, drawW, alpha, fireGlow) {
       if (!img.complete || !img.naturalWidth || alpha <= 0.004) return;
