@@ -110,162 +110,123 @@
   ];
 
   // ---------------------------------------------------------------------------
-  // 1. WEB AUDIO API: BENGALI WEDDING AMBIENT SHEHNAI + TANPURA + SHANKHA
+  // 1. BACKGROUND WEDDING SONG (STARTS AT 10s & LOOPS FROM 10s)
   // ---------------------------------------------------------------------------
+  const SONG_START_SEC = 10;
+
   class BengaliWeddingAudio {
     constructor() {
-      this.ctx = null;
-      this.masterGain = null;
+      this.audio = document.getElementById('bg-wedding-audio') || new Audio('assets/wedding-song.mp3');
+      this.audio.preload = 'auto';
+      this.audio.volume = 0;
+      this.targetVolume = 0.85;
       this.isPlaying = false;
-      this.melodyTimer = null;
-      this.droneOscs = [];
-      this.noteIndex = 0;
-      this.ragaScale = [277.18, 311.13, 349.23, 392.0, 415.3, 466.16, 523.25, 554.37];
-      this.phrase = [0, 1, 2, 4, 3, 2, 1, 0, 2, 4, 5, 7, 5, 4, 2, 1];
-    }
+      this.needsStartSeek = true;
+      this.fadeRaf = null;
 
-    ensureContext() {
-      if (!this.ctx) {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return false;
-        this.ctx = new AudioCtx();
-        this.masterGain = this.ctx.createGain();
-        this.masterGain.gain.value = 0.001;
-        this.masterGain.connect(this.ctx.destination);
-      }
-      if (this.ctx.state === 'suspended') {
-        this.ctx.resume();
-      }
-      return true;
-    }
-
-    playShankhaChime() {
-      if (!this.ensureContext()) return;
-      const now = this.ctx.currentTime;
-      const osc = this.ctx.createOscillator();
-      const gain = this.ctx.createGain();
-      const filter = this.ctx.createBiquadFilter();
-
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(260, now);
-      osc.frequency.exponentialRampToValueAtTime(277.18, now + 0.45);
-      osc.frequency.setValueAtTime(277.18, now + 1.5);
-      osc.frequency.exponentialRampToValueAtTime(272, now + 2.1);
-
-      filter.type = 'bandpass';
-      filter.frequency.value = 620;
-      filter.Q.value = 2.2;
-
-      gain.gain.setValueAtTime(0.001, now);
-      gain.gain.linearRampToValueAtTime(0.11, now + 0.4);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 2.2);
-
-      osc.connect(filter);
-      filter.connect(gain);
-      gain.connect(this.ctx.destination);
-      osc.start(now);
-      osc.stop(now + 2.25);
-    }
-
-    startDrone() {
-      this.stopDrone();
-      const freqs = [138.59, 207.65, 277.18];
-      freqs.forEach((f, idx) => {
-        const osc = this.ctx.createOscillator();
-        const g = this.ctx.createGain();
-        osc.type = idx === 1 ? 'sine' : 'triangle';
-        osc.frequency.value = f;
-        g.gain.value = idx === 0 ? 0.045 : 0.02;
-        osc.connect(g);
-        g.connect(this.masterGain);
-        osc.start();
-        this.droneOscs.push(osc);
+      this.seekToStartOffset = this.seekToStartOffset.bind(this);
+      this.audio.addEventListener('loadedmetadata', () => {
+        if (this.needsStartSeek) this.seekToStartOffset();
       });
-    }
-
-    stopDrone() {
-      this.droneOscs.forEach((o) => {
+      this.audio.addEventListener('canplay', () => {
+        if (this.needsStartSeek) this.seekToStartOffset();
+      });
+      this.audio.addEventListener('ended', () => {
+        this.needsStartSeek = true;
         try {
-          o.stop();
+          this.audio.currentTime = SONG_START_SEC;
+          this.needsStartSeek = false;
         } catch {
-          // Ignore
+          // Will seek once metadata is ready
+        }
+        if (this.isPlaying) {
+          this.audio.play().catch(() => {});
         }
       });
-      this.droneOscs = [];
     }
 
-    scheduleMelodyNote() {
-      if (!this.isPlaying || !this.ctx) return;
-      const now = this.ctx.currentTime;
-      const freq = this.ragaScale[this.phrase[this.noteIndex % this.phrase.length]];
-      this.noteIndex += 1;
-
-      const osc = this.ctx.createOscillator();
-      const overtone = this.ctx.createOscillator();
-      const filter = this.ctx.createBiquadFilter();
-      const env = this.ctx.createGain();
-
-      osc.type = 'sawtooth';
-      osc.frequency.setValueAtTime(freq * 0.985, now);
-      osc.frequency.exponentialRampToValueAtTime(freq, now + 0.14);
-
-      overtone.type = 'sine';
-      overtone.frequency.value = freq * 2;
-
-      filter.type = 'lowpass';
-      filter.frequency.setValueAtTime(1150, now);
-      filter.Q.value = 3;
-
-      env.gain.setValueAtTime(0.0001, now);
-      env.gain.linearRampToValueAtTime(0.055, now + 0.16);
-      env.gain.exponentialRampToValueAtTime(0.001, now + 1.05);
-
-      osc.connect(filter);
-      overtone.connect(filter);
-      filter.connect(env);
-      env.connect(this.masterGain);
-
-      osc.start(now);
-      overtone.start(now);
-      osc.stop(now + 1.1);
-      overtone.stop(now + 1.1);
-
-      this.melodyTimer = window.setTimeout(() => this.scheduleMelodyNote(), 900);
+    seekToStartOffset() {
+      if (!this.audio) return;
+      if (this.audio.readyState >= 1) {
+        try {
+          if (this.audio.currentTime < SONG_START_SEC - 0.15) {
+            this.audio.currentTime = SONG_START_SEC;
+          }
+          this.needsStartSeek = false;
+        } catch {
+          // Ignore seek errors while loading
+        }
+      }
     }
 
-    start(withChime = false) {
-      if (!this.ensureContext()) return;
-      if (this.isPlaying) return;
+    fadeTo(targetVol, durationMs, onComplete) {
+      if (this.fadeRaf) {
+        cancelAnimationFrame(this.fadeRaf);
+        this.fadeRaf = null;
+      }
+      const startVol = this.audio.volume;
+      const startTime = performance.now();
+      const step = (now) => {
+        const t = Math.min(1, (now - startTime) / Math.max(1, durationMs));
+        this.audio.volume = Math.max(0, Math.min(1, startVol + (targetVol - startVol) * t));
+        if (t < 1) {
+          this.fadeRaf = requestAnimationFrame(step);
+        } else {
+          this.fadeRaf = null;
+          if (onComplete) onComplete();
+        }
+      };
+      this.fadeRaf = requestAnimationFrame(step);
+    }
+
+    start() {
+      if (this.isPlaying || !this.audio) return;
       this.isPlaying = true;
-      const now = this.ctx.currentTime;
-      this.masterGain.gain.cancelScheduledValues(now);
-      this.masterGain.gain.linearRampToValueAtTime(0.85, now + 0.6);
-      this.startDrone();
-      if (withChime) this.playShankhaChime();
-      this.scheduleMelodyNote();
+      if (this.needsStartSeek || this.audio.currentTime < SONG_START_SEC - 0.15) {
+        this.seekToStartOffset();
+      }
+      this.fadeTo(this.targetVolume, 850);
+      const playPromise = this.audio.play();
+      if (playPromise && typeof playPromise.then === 'function') {
+        playPromise
+          .then(() => {
+            if (this.needsStartSeek || this.audio.currentTime < SONG_START_SEC - 0.15) {
+              this.seekToStartOffset();
+            }
+          })
+          .catch(() => {
+            this.isPlaying = false;
+            updateAudioBtnUI(false);
+          });
+      }
       updateAudioBtnUI(true);
     }
 
-    stop() {
+    stop(resetTrack = false) {
       this.isPlaying = false;
-      if (this.melodyTimer) {
-        clearTimeout(this.melodyTimer);
-        this.melodyTimer = null;
-      }
-      if (this.ctx && this.masterGain) {
-        const now = this.ctx.currentTime;
-        this.masterGain.gain.cancelScheduledValues(now);
-        this.masterGain.gain.linearRampToValueAtTime(0.0001, now + 0.35);
-      }
-      this.stopDrone();
       updateAudioBtnUI(false);
+      if (!this.audio) return;
+      this.fadeTo(0, 320, () => {
+        if (!this.isPlaying) {
+          this.audio.pause();
+          if (resetTrack) {
+            this.needsStartSeek = true;
+            try {
+              this.audio.currentTime = SONG_START_SEC;
+              this.needsStartSeek = false;
+            } catch {
+              // Deferred seek
+            }
+          }
+        }
+      });
     }
 
     toggle() {
       if (this.isPlaying) {
-        this.stop();
+        this.stop(false);
       } else {
-        this.start(false);
+        this.start();
       }
     }
   }
@@ -684,7 +645,7 @@
     window.clearTimeout(doorTextTimer);
     heroStage.classList.remove('is-waiting-tap');
     heroStage.classList.add('is-opened');
-    audioEngine.start(true);
+    audioEngine.start();
 
     doorTextTimer = window.setTimeout(() => {
       heroStage.classList.add('is-text-visible');
@@ -699,7 +660,7 @@
     heroStage.classList.remove('is-text-visible', 'is-opened');
     heroStage.classList.add('is-waiting-tap');
     document.body.classList.add('is-scroll-locked');
-    audioEngine.stop();
+    audioEngine.stop(true);
   }
 
   doorOverlay.addEventListener('click', openDoors);
