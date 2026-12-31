@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ankan &amp; Silky — Bengali Royal Wedding Invitation</title>
+  <meta
+    name="description"
+    content="The Wedding &amp; Reception Invitation of Ankan Paul and Silky Bose — JN Palace, Ghatsila &amp; Pride Plaza, Kolkata."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400&family=Great+Vibes&family=Jost:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&family=Quicksand:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    crossorigin=""
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="is-scroll-locked">
+  <!-- Ambient Floating Petals Canvas -->
+  <canvas id="petal-canvas" aria-hidden="true"></canvas>
+
+  <!-- Confetti Burst Canvas (for Gold Scratch Card reveal) -->
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Persistent Floating Chrome -->
+  <div class="floating-chrome">
+    <button
+      id="back-btn"
+      class="chrome-pill chrome-top-left"
+      type="button"
+      title="Back to entrance doors"
+    >
+      <span class="pill-arrow">←</span>
+      <span>Back</span>
+    </button>
+
+    <button
+      id="audio-toggle-btn"
+      class="chrome-circle chrome-bottom-right is-muted"
+      type="button"
+      aria-label="Toggle background music"
+      title="Toggle background music"
+    >
+      <span class="eq-bars" aria-hidden="true">
+        <span class="eq-bar"></span>
+        <span class="eq-bar"></span>
+        <span class="eq-bar"></span>
+        <span class="eq-bar"></span>
+      </span>
+    </button>
+  </div>
+
+  <!-- Desktop Wide Flanks (Hanging Lanterns & Corner Florals) -->
+  <div class="desktop-flanks" aria-hidden="true">
+    <div class="flank-garland flank-garland-left">
+      <svg viewBox="0 0 220 220" fill="none">
+        <path d="M0 0C55 24 96 64 128 118C74 90 36 52 0 0Z" fill="#7c1a2c" opacity="0.2" />
+        <path d="M0 32C44 52 80 86 108 134" stroke="#536b43" stroke-width="2.5" stroke-linecap="round" />
+        <circle cx="28" cy="24" r="14" fill="#c7374b" />
+        <circle cx="28" cy="24" r="7" fill="#eab354" />
+        <circle cx="62" cy="48" r="12" fill="#e87a3d" />
+        <circle cx="62" cy="48" r="5" fill="#fff3d6" />
+        <circle cx="94" cy="84" r="10" fill="#f7eedd" />
+        <circle cx="94" cy="84" r="4" fill="#d9822b" />
+        <circle cx="42" cy="74" r="9" fill="#d94e67" />
+        <circle cx="116" cy="118" r="8" fill="#eab354" />
+        <path d="M74 12c4 14 14 24 28 28-14 4-24 14-28 28-4-14-14-24-28-28 14-4 24-14 28-28Z" fill="#c8963e" opacity="0.55" />
+      </svg>
+    </div>
+
+    <div class="flank-garland flank-garland-right">
+      <svg viewBox="0 0 220 220" fill="none">
+        <path d="M220 0C165 24 124 64 92 118C146 90 184 52 220 0Z" fill="#7c1a2c" opacity="0.2" />
+        <path d="M220 32C176 52 140 86 112 134" stroke="#536b43" stroke-width="2.5" stroke-linecap="round" />
+        <circle cx="192" cy="24" r="14" fill="#c7374b" />
+        <circle cx="192" cy="24" r="7" fill="#eab354" />
+        <circle cx="158" cy="48" r="12" fill="#e87a3d" />
+        <circle cx="158" cy="48" r="5" fill="#fff3d6" />
+        <circle cx="126" cy="84" r="10" fill="#f7eedd" />
+        <circle cx="126" cy="84" r="4" fill="#d9822b" />
+        <circle cx="178" cy="74" r="9" fill="#d94e67" />
+        <circle cx="104" cy="118" r="8" fill="#eab354" />
+        <path d="M146 12c4 14 14 24 28 28-14 4-24 14-28 28-4-14-14-24-28-28 14-4 24-14 28-28Z" fill="#c8963e" opacity="0.55" />
+      </svg>
+    </div>
+
+    <div class="flank-lantern flank-lantern-left">
+      <svg viewBox="0 0 80 180" fill="none">
+        <line x1="40" y1="0" x2="40" y2="54" stroke="#b68635" stroke-width="1.8" />
+        <path d="M28 54h24l6 14H22l6-14Z" fill="#c8963e" stroke="#855a1b" stroke-width="1.2" />
+        <path d="M22 68h36l-4 44H26l-4-44Z" fill="#fdf1cf" stroke="#b68635" stroke-width="1.5" />
+        <ellipse cx="40" cy="90" rx="9" ry="13" fill="#ffba42" opacity="0.65" />
+        <path d="M26 112h28l-6 12H32l-6-12Z" fill="#c8963e" stroke="#855a1b" stroke-width="1.2" />
+        <line x1="40" y1="124" x2="40" y2="146" stroke="#9e1b32" stroke-width="2" />
+        <circle cx="40" cy="148" r="4" fill="#9e1b32" />
+      </svg>
+    </div>
+
+    <div class="flank-lantern flank-lantern-right">
+      <svg viewBox="0 0 80 180" fill="none">
+        <line x1="40" y1="0" x2="40" y2="42" stroke="#b68635" stroke-width="1.8" />
+        <path d="M28 42h24l6 14H22l6-14Z" fill="#c8963e" stroke="#855a1b" stroke-width="1.2" />
+        <path d="M22 56h36l-4 44H26l-4-44Z" fill="#fdf1cf" stroke="#b68635" stroke-width="1.5" />
+        <ellipse cx="40" cy="78" rx="9" ry="13" fill="#ffba42" opacity="0.65" />
+        <path d="M26 100h28l-6 12H32l-6-12Z" fill="#c8963e" stroke="#855a1b" stroke-width="1.2" />
+        <line x1="40" y1="112" x2="40" y2="134" stroke="#9e1b32" stroke-width="2" />
+        <circle cx="40" cy="136" r="4" fill="#9e1b32" />
+      </svg>
+    </div>
+  </div>
+
+  <!-- Main Centered Invitation Column -->
+  <main class="invitation-shell">
+    <div class="side-textile-border side-border-left" aria-hidden="true"></div>
+    <div class="side-textile-border side-border-right" aria-hidden="true"></div>
+
+    <div class="invitation-column">
+      <!-- SECTION 1: TAP-TO-OPEN ANIMATED DOOR HERO -->
+      <section id="hero-section" class="hero-stage is-waiting-tap" aria-label="Wedding Entrance">
+        <!-- Revealed Sunset Chadnatola Mandap Backdrop -->
+        <div class="hero-mandap-layer">
+          <img
+            src="assets/mandap-empty.jpg"
+            alt="Sunset Bengali wedding Chadnatola mandap"
+            class="hero-mandap-img"
+            id="hero-mandap-img"
+          />
+          <canvas id="hero-live-canvas" class="hero-live-canvas" aria-hidden="true"></canvas>
+          <div class="hero-sky-scrim"></div>
+          <div class="hero-diya-glow" aria-hidden="true"></div>
+
+          <div class="hero-revealed-text">
+            <div class="hero-ganesha-mark hero-om-mark" aria-hidden="true">
+              <svg viewBox="-3 -3 58 47" fill="none">
+                <path
+                  fill-rule="evenodd"
+                  d="M41.57 34.03 C39.36 34.03 37.49 32.35 36.38 29.57 C36.43 29.47 36.48 29.42 36.53 29.33 C39.55 24.72 40.94 21.74 43.30 21.74 C45.26 21.74 46.80 23.52 46.80 26.54 C46.80 31.06 44.50 34.03 41.57 34.03 Z M15.70 24.82 L15.70 24.62 C17.66 23.57 19.20 21.50 19.20 18.58 C19.20 13.87 15.74 10.80 10.51 10.80 C6.77 10.80 4.03 12.53 2.54 14.50 L6.10 17.71 C6.96 16.46 8.30 15.50 10.32 15.50 C12.62 15.50 13.97 16.94 13.97 19.01 C13.97 21.70 12.05 23.23 6.91 23.71 L7.97 28.37 L10.27 28.03 C10.61 27.98 10.99 27.98 11.28 27.98 C14.06 27.98 15.26 29.71 15.26 31.63 C15.26 33.89 13.63 35.86 10.66 35.86 C7.49 35.86 5.52 33.94 4.13 31.63 L0.00 34.85 C1.92 37.73 5.42 40.61 10.51 40.61 C15.70 40.61 19.10 37.92 20.21 34.51 C21.12 36.10 22.99 38.02 26.21 38.02 C29.66 38.02 32.02 35.81 33.94 33.22 C35.57 36.34 38.30 38.69 42.53 38.69 C48.38 38.69 51.84 32.88 51.84 27.36 C51.84 20.78 48.24 16.90 42.82 16.90 C37.39 16.90 35.14 22.22 31.97 27.12 C29.62 30.72 28.08 33.12 25.20 33.12 C22.37 33.12 21.50 31.10 20.45 29.14 C19.25 26.83 17.66 25.20 15.70 24.82 Z M41.71 8.78 L37.34 7.01 C36.19 9.60 33.79 11.28 30.43 11.28 C27.02 11.28 24.86 9.46 23.66 7.01 L19.25 8.78 C20.69 12.67 24.67 16.03 30.43 16.03 C36.10 16.03 40.27 12.67 41.71 8.78 Z M27.41 3.36 C27.41 5.09 28.80 6.48 30.58 6.48 C32.45 6.48 33.84 5.09 33.84 3.36 C33.84 1.44 32.45 0.00 30.58 0.00 C28.80 0.00 27.41 1.44 27.41 3.36 Z"
+                  fill="currentColor"
+                />
+              </svg>
+            </div>
+            <p class="hero-eyebrow">THE WEDDING INVITATION OF</p>
+            <h1 class="hero-couple-names">
+              <span data-field="groomName">Ankan Paul</span>
+              <span class="hero-amp">&amp;</span>
+              <span data-field="brideName">Silky Bose</span>
+            </h1>
+          </div>
+
+          <button id="scroll-down-btn" class="hero-scroll-btn" type="button" aria-label="Scroll down">
+            <span>Scroll</span>
+            <span class="scroll-chevron" aria-hidden="true">∨</span>
+          </button>
+        </div>
+
+        <!-- 3D Ornate Double Door Overlay -->
+        <div
+          id="door-overlay"
+          class="door-overlay"
+          role="button"
+          tabindex="0"
+          aria-label="Tap to open wedding invitation"
+        >
+          <div class="door-top-mantra">|| SHRI GANESHAYA NAMAH ||</div>
+
+          <div class="door-stage-box">
+            <div class="door-seam-glow" aria-hidden="true"></div>
+
+            <div class="door-panels-3d">
+              <div class="door-leaf door-leaf-left">
+                <div class="door-leaf-face">
+                  <img src="assets/door-left-leaf.png" alt="" class="door-leaf-img" />
+                  <div class="door-leaf-shade door-shade-left" aria-hidden="true"></div>
+                  <div class="door-gold-emboss door-emboss-left">
+                    <span class="door-alpana-flourish">✦ ❦</span>
+                    <span class="door-script-word">SHUBH</span>
+                  </div>
+                </div>
+              </div>
+              <div class="door-leaf door-leaf-right">
+                <div class="door-leaf-face">
+                  <img src="assets/door-right-leaf.png" alt="" class="door-leaf-img" />
+                  <div class="door-leaf-shade door-shade-right" aria-hidden="true"></div>
+                  <div class="door-gold-emboss door-emboss-right">
+                    <span class="door-script-word">BIBAHO</span>
+                    <span class="door-alpana-flourish">❦ ✦</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <img
+              src="assets/doors-arch-frame.png"
+              alt=""
+              class="door-arch-frame"
+              aria-hidden="true"
+            />
+          </div>
+
+          <div class="door-tap-cta">
+            <span class="tap-ring"></span>
+            <span class="tap-label">Tap to Open</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Woven Textile & Floral Section Divider -->
+      <div class="woven-garland-divider" aria-hidden="true">
+        <div class="woven-strip"></div>
+        <div class="garland-flowers">✿ ❦ ❀ ✦ ❀ ❦ ✿</div>
+      </div>
+
+      <!-- SECTION 2: INVITATION WORDING -->
+      <section id="wording-section" class="section-block wording-section reveal-on-scroll">
+        <div class="ganesha-emblem-wrap">
+          <img
+            src="assets/lotus-chakra.png"
+            alt=""
+            class="ganesha-chakra-img"
+            aria-hidden="true"
+          />
+          <img
+            src="assets/ganesha-emblem.png"
+            alt="Lord Ganesha and auspicious Mangal Ghat illustration"
+            class="ganesha-emblem-img"
+          />
+        </div>
+
+        <p class="sacred-title">|| SHRI GANESHAYA NAMAH ||</p>
+        <p class="sacred-shloka">
+          Vakratunda Mahakaya Suryakoti Samaprabha,<br />
+          Nirvighnam Kuru Me Deva Sarva-Kaaryeshu Sarvadaa ||
+        </p>
+
+        <div class="wording-card">
+          <p class="hosts-names" data-field="groomParents">
+            Late Mr. Ramendra Narayan Paul &amp; Mrs. Namita Paul
+          </p>
+          <p class="wording-invite-line">
+            Cordially request the honor of your presence at the wedding &amp; reception celebration of our beloved son
+          </p>
+
+          <div class="wording-couple-lockup">
+            <h2 class="wording-person" data-field="groomName">Ankan Paul</h2>
+            <div class="wording-amp">&amp;</div>
+            <h2 class="wording-person" data-field="brideName">Silky Bose</h2>
+          </div>
+
+          <p class="lineage-label">Daughter of</p>
+          <p class="hosts-names hosts-secondary" data-field="brideParents">
+            Mr. Shyamal Kr. Bose &amp; Mrs. Srabani Bose
+          </p>
+
+          <div class="hashtag-pill" data-field="hashtag">#ForeverTogether</div>
+        </div>
+      </section>
+
+      <div class="woven-garland-divider" aria-hidden="true">
+        <div class="woven-strip"></div>
+        <div class="garland-flowers">❀ ✦ ✿ ✦ ❀</div>
+      </div>
+
+      <!-- SECTION 3: MEET THE COUPLE -->
+      <section id="couple-section" class="section-block couple-section reveal-on-scroll">
+        <div class="corner-floral corner-floral-tl" aria-hidden="true">✿ ❀</div>
+        <div class="corner-floral corner-floral-tr" aria-hidden="true">❀ ✿</div>
+
+        <div class="section-crest" aria-hidden="true">
+          <span class="crest-line"></span>
+          <svg class="crest-palace" viewBox="0 0 64 36" fill="none">
+            <path
+              d="M8 32V20l6-5v17M56 32V20l-6-5v17M20 32V15c0-6 12-12 12-12s12 6 12 12v17M4 32h56"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <path d="M27 32v-8a5 5 0 0 1 10 0v8" stroke="currentColor" stroke-width="1.5" />
+          </svg>
+          <span class="crest-line"></span>
+        </div>
+
+        <p class="section-eyebrow">Getting to Know Us</p>
+        <h2 class="section-heading">Meet The Couple</h2>
+        <p class="section-subtitle">Two hearts, one beautiful journey together.</p>
+        <p class="section-hashtag" data-field="hashtag">#ForeverTogether</p>
+
+        <div class="couple-cards-grid">
+          <article class="profile-card">
+            <div class="profile-arch-frame">
+              <img src="assets/groom.jpg" alt="The Groom Ankan Paul" class="profile-img" />
+            </div>
+            <p class="profile-role">THE GROOM</p>
+            <h3 class="profile-name" data-field="groomName">Ankan Paul</h3>
+            <p class="profile-lineage">
+              Son of <span data-field="groomParentsShort">Late Mr. Ramendra Narayan Paul &amp; Mrs. Namita Paul</span>
+            </p>
+          </article>
+
+          <article class="profile-card">
+            <div class="profile-arch-frame">
+              <img src="assets/bride.jpg" alt="The Bride Silky Bose" class="profile-img" />
+            </div>
+            <p class="profile-role">THE BRIDE</p>
+            <h3 class="profile-name" data-field="brideName">Silky Bose</h3>
+            <p class="profile-lineage">
+              Daughter of <span data-field="brideParentsShort">Mr. Shyamal Kr. Bose &amp; Mrs. Srabani Bose</span>
+            </p>
+          </article>
+        </div>
+
+        <blockquote class="couple-quote">
+          “Two hearts, one beautiful journey — tied with a sacred thread and a garland of jasmine.”
+        </blockquote>
+      </section>
+
+      <div class="woven-garland-divider" aria-hidden="true">
+        <div class="woven-strip"></div>
+        <div class="garland-flowers">✿ ❦ ❀ ✦ ❀ ❦ ✿</div>
+      </div>
+
+      <!-- SECTION 4: GOLD SCRATCH CARD & LIVE COUNTDOWN -->
+      <section id="save-the-date-section" class="section-block scratch-section reveal-on-scroll">
+        <p class="section-eyebrow">A Little Surprise</p>
+        <h2 class="section-heading">Save The Date</h2>
+        <p class="section-subtitle">
+          Scratch the royal card below to uncover the day our forever begins.
+        </p>
+
+        <div class="scratch-card-wrapper" id="scratch-wrapper">
+          <!-- Revealed Date Card Underneath -->
+          <div class="scratch-reveal-card">
+            <div class="reveal-floral-corner reveal-tl" aria-hidden="true">✿</div>
+            <div class="reveal-floral-corner reveal-tr" aria-hidden="true">✿</div>
+            <div class="reveal-floral-corner reveal-bl" aria-hidden="true">❀</div>
+            <div class="reveal-floral-corner reveal-br" aria-hidden="true">❀</div>
+            <p class="reveal-kicker">SHUBHO BIBAHO</p>
+            <p class="reveal-weekday" id="reveal-weekday">MONDAY</p>
+            <div class="reveal-day-num" id="reveal-day">22</div>
+            <p class="reveal-month-year" id="reveal-month-year">February 2027</p>
+            <p class="reveal-venue-mini" data-field="mainVenue">JN Palace, Ghatsila</p>
+          </div>
+
+          <!-- Interactive Metallic Gold Scratch Canvas -->
+          <canvas
+            id="scratch-canvas"
+            class="scratch-canvas"
+            width="601"
+            height="300"
+            aria-label="Scratch to reveal our wedding date"
+          ></canvas>
+        </div>
+
+        <div class="scratch-status-row">
+          <p id="scratch-status-text" class="scratch-status-text">
+            The start of a beautiful journey…
+          </p>
+          <button id="scratch-reset-btn" class="scratch-mini-action" type="button" hidden>
+            Scratch Again
+          </button>
+        </div>
+
+        <!-- 4 Dotted Countdown Boxes -->
+        <div class="countdown-strip" id="countdown-strip" aria-live="polite">
+          <div class="countdown-box">
+            <span class="countdown-value" id="cd-days">—</span>
+            <span class="countdown-label">DAYS</span>
+          </div>
+          <span class="countdown-connector" aria-hidden="true"></span>
+          <div class="countdown-box">
+            <span class="countdown-value" id="cd-hours">—</span>
+            <span class="countdown-label">HOURS</span>
+          </div>
+          <span class="countdown-connector" aria-hidden="true"></span>
+          <div class="countdown-box">
+            <span class="countdown-value" id="cd-minutes">—</span>
+            <span class="countdown-label">MINUTES</span>
+          </div>
+          <span class="countdown-connector" aria-hidden="true"></span>
+          <div class="countdown-box">
+            <span class="countdown-value" id="cd-seconds">—</span>
+            <span class="countdown-label">SECONDS</span>
+          </div>
+        </div>
+      </section>
+
+      <div class="woven-garland-divider" aria-hidden="true">
+        <div class="woven-strip"></div>
+        <div class="garland-flowers">❀ ✦ ✿ ✦ ❀</div>
+      </div>
+
+      <!-- SECTION 5: HANGING POLAROID PHOTO GALLERY & LIGHTBOX -->
+      <section id="gallery-section" class="section-block gallery-section reveal-on-scroll">
+        <div class="gallery-header-row">
+          <svg class="mini-lantern" viewBox="0 0 36 68" fill="none" aria-hidden="true">
+            <line x1="18" y1="0" x2="18" y2="16" stroke="#b68635" stroke-width="1.5" />
+            <path d="M10 16h16l3 8H7l3-8Z" fill="#c8963e" />
+            <path d="M7 24h22l-3 24H10L7 24Z" fill="#fff3cf" stroke="#b68635" stroke-width="1.4" />
+            <ellipse cx="18" cy="36" rx="5" ry="7" fill="#ffba42" opacity="0.7" />
+            <path d="M10 48h16l-3 6H13l-3-6Z" fill="#c8963e" />
+          </svg>
+          <div>
+            <p class="section-eyebrow">Memories to treasure</p>
+            <h2 class="section-heading">Blessed Moments</h2>
+          </div>
+          <svg class="mini-lantern" viewBox="0 0 36 68" fill="none" aria-hidden="true">
+            <line x1="18" y1="0" x2="18" y2="16" stroke="#b68635" stroke-width="1.5" />
+            <path d="M10 16h16l3 8H7l3-8Z" fill="#c8963e" />
+            <path d="M7 24h22l-3 24H10L7 24Z" fill="#fff3cf" stroke="#b68635" stroke-width="1.4" />
+            <ellipse cx="18" cy="36" rx="5" ry="7" fill="#ffba42" opacity="0.7" />
+            <path d="M10 48h16l-3 6H13l-3-6Z" fill="#c8963e" />
+          </svg>
+        </div>
+
+        <p class="section-subtitle">
+          Every smile, every laugh, every stolen glance — captured forever.
+        </p>
+
+        <div class="polaroid-stage">
+          <!-- Warm Fairy Light Wire -->
+          <svg class="fairy-wire-svg" viewBox="0 0 560 54" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0 14 Q140 48 280 20 T560 16" stroke="#6c4d2e" stroke-width="2" fill="none" />
+            <circle cx="46" cy="24" r="4.5" class="fairy-bulb" />
+            <circle cx="118" cy="34" r="4.5" class="fairy-bulb bulb-delay-1" />
+            <circle cx="194" cy="31" r="4.5" class="fairy-bulb bulb-delay-2" />
+            <circle cx="280" cy="20" r="4.5" class="fairy-bulb" />
+            <circle cx="366" cy="14" r="4.5" class="fairy-bulb bulb-delay-1" />
+            <circle cx="446" cy="13" r="4.5" class="fairy-bulb bulb-delay-2" />
+            <circle cx="516" cy="15" r="4.5" class="fairy-bulb" />
+          </svg>
+
+          <div class="polaroid-viewport" id="polaroid-viewport">
+            <div class="polaroid-track" id="polaroid-track">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+        </div>
+
+        <div class="carousel-controls carousel-swipe-bar" id="carousel-swipe-bar">
+          <div class="swipe-hint-pill" id="gallery-swipe-hint">
+            <span class="swipe-hand-track" aria-hidden="true">
+              <span class="swipe-arrow-left">‹</span>
+              <span class="swipe-hand-dot">⇆</span>
+              <span class="swipe-arrow-right">›</span>
+            </span>
+            <span class="swipe-hint-label">Slide photos to browse</span>
+          </div>
+          <div class="swipe-status-row">
+            <div class="swipe-dots" id="gallery-swipe-dots" aria-hidden="true"></div>
+            <span class="carousel-indicator" id="carousel-indicator">1–2 / 4</span>
+          </div>
+        </div>
+      </section>
+
+      <div class="woven-garland-divider" aria-hidden="true">
+        <div class="woven-strip"></div>
+        <div class="garland-flowers">✿ ❦ ❀ ✦ ❀ ❦ ✿</div>
+      </div>
+
+      <!-- SECTION 6: THE BLESSED CELEBRATIONS & SCROLL-LINKED CAR ROUTE -->
+      <section id="celebrations-section" class="section-block celebrations-section reveal-on-scroll">
+        <p class="section-eyebrow">Celebrations</p>
+        <h2 class="section-heading">The Blessed Celebrations</h2>
+        <p class="section-subtitle">We would love to see you at each one.</p>
+
+        <div class="route-timeline-wrap" id="route-timeline-wrap">
+          <!-- Left Scroll-Linked Golden Track & Vintage Luxury Car -->
+          <div class="route-track-col" aria-hidden="true">
+            <div class="route-track-line">
+              <div class="route-track-progress" id="route-track-progress"></div>
+            </div>
+            <div class="route-nodes" id="route-nodes">
+              <span class="route-dot is-active" data-step="0"></span>
+              <span class="route-dot" data-step="1"></span>
+            </div>
+            <!-- Top-down Royal Ivory & Gold Luxury Convertible Wedding Car -->
+            <div class="route-car" id="route-car">
+              <div class="route-car-body">
+                <img
+                  src="assets/luxury-wedding-car.svg"
+                  alt=""
+                  class="route-car-img"
+                  draggable="false"
+                />
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: Wedding & Reception Scroll Cards -->
+          <div class="events-scroll-col" id="events-list">
+            <!-- Populated cleanly in JS -->
+          </div>
+        </div>
+      </section>
+
+      <div class="woven-garland-divider" aria-hidden="true">
+        <div class="woven-strip"></div>
+        <div class="garland-flowers">❀ ✦ ✿ ✦ ❀</div>
+      </div>
+
+      <!-- SECTION 7: GUEST RSVP & INTERACTIVE VENUE MAP -->
+      <section id="rsvp-section" class="section-block rsvp-section reveal-on-scroll">
+        <p class="section-eyebrow">Kindly Respond</p>
+        <h2 class="section-heading">Will You Be Joining Us?</h2>
+        <p class="section-subtitle">
+          We would love to know if you'll be celebrating with us.
+        </p>
+
+        <div class="rsvp-banner-wrap">
+          <img
+            src="assets/rsvp-courtyard.jpg"
+            alt="Sunset Bengali Rajbari Chadnatola courtyard"
+            class="rsvp-banner-img"
+          />
+        </div>
+
+        <div class="rsvp-card">
+          <form id="rsvp-form" novalidate>
+            <!-- Attendance Toggle Pills -->
+            <div class="rsvp-attendance-toggle" role="radiogroup" aria-label="Attendance choice">
+              <button
+                type="button"
+                class="attendance-pill is-selected"
+                data-attending="yes"
+                aria-pressed="true"
+              >
+                <span class="pill-check">✓</span>
+                <span>With joy, we will be there</span>
+              </button>
+              <button
+                type="button"
+                class="attendance-pill"
+                data-attending="no"
+                aria-pressed="false"
+              >
+                <span class="pill-check">✕</span>
+                <span>With regret, we cannot</span>
+              </button>
+            </div>
+
+            <!-- Dynamic Attending Details -->
+            <div id="attending-details" class="attending-details">
+              <p class="form-label">Which celebration(s) will you join?</p>
+              <div class="event-checkbox-grid" id="rsvp-events-grid">
+                <label class="event-check-pill">
+                  <input type="checkbox" name="rsvpEvents" value="all" />
+                  <span>All Events</span>
+                </label>
+                <label class="event-check-pill">
+                  <input type="checkbox" name="rsvpEvents" value="bibaho" checked />
+                  <span>Wedding (22 Feb)</span>
+                </label>
+                <label class="event-check-pill">
+                  <input type="checkbox" name="rsvpEvents" value="boubhat" />
+                  <span>Reception (24 Feb)</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="rsvp-name" class="form-label">Your Name <span class="req">*</span></label>
+              <input
+                id="rsvp-name"
+                type="text"
+                class="form-input"
+                placeholder="Full name"
+                required
+              />
+            </div>
+
+            <div class="form-two-col">
+              <div class="form-group" id="guest-count-group">
+                <label class="form-label">Number of Guests <span class="req">*</span></label>
+                <div class="guest-stepper">
+                  <button type="button" id="guest-minus" class="stepper-btn" aria-label="Decrease guests">−</button>
+                  <span id="guest-count-display" class="stepper-value">1</span>
+                  <button type="button" id="guest-plus" class="stepper-btn" aria-label="Increase guests">+</button>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="rsvp-phone" class="form-label">Mobile Number (optional)</label>
+                <div class="phone-input-group">
+                  <div class="country-code-wrap">
+                    <select id="rsvp-country-code" class="country-code-select" aria-label="Country code">
+                    <option value="+91" selected>+91</option>
+                    <option value="+880">+880</option>
+                    <option value="+1">+1</option>
+                    <option value="+44">+44</option>
+                    <option value="+61">+61</option>
+                    <option value="+65">+65</option>
+                    <option value="+971">+971</option>
+                    <option value="+49">+49</option>
+                    <option value="+33">+33</option>
+                    <option value="+81">+81</option>
+                    <option value="+82">+82</option>
+                    <option value="+1-CA">+1 (CA)</option>
+                    <option value="+64">+64</option>
+                    <option value="+977">+977</option>
+                    <option value="+94">+94</option>
+                    <option value="+975">+975</option>
+                    <option value="+60">+60</option>
+                    <option value="+66">+66</option>
+                    <option value="+41">+41</option>
+                    <option value="+31">+31</option>
+                    </select>
+                  </div>
+                  <input
+                    id="rsvp-phone"
+                    type="tel"
+                    class="phone-number-input"
+                    placeholder="Phone number"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <button type="submit" id="rsvp-submit-btn" class="rsvp-submit-btn" disabled>
+              Send RSVP
+            </button>
+          </form>
+
+          <!-- RSVP Confirmation State -->
+          <div id="rsvp-confirmation" class="rsvp-confirmation" hidden>
+            <div class="confirm-badge">✓</div>
+            <h3 class="confirm-title">Thank You! Your RSVP Has Been Recorded</h3>
+            <p id="rsvp-summary-text" class="confirm-summary"></p>
+            <button type="button" id="rsvp-edit-btn" class="rsvp-edit-btn">
+              Edit Response
+            </button>
+          </div>
+        </div>
+
+        <!-- Embedded Interactive Venue Map -->
+        <div class="venue-map-card">
+          <div class="venue-map-header">
+            <h3 class="venue-map-title">Celebration Venues Map</h3>
+            <p class="venue-map-hint">Tap either pin for event timings and directions</p>
+          </div>
+          <div id="venue-map" class="venue-map-container" aria-label="Interactive Wedding and Reception Venues Map"></div>
+        </div>
+      </section>
+
+      <div class="woven-garland-divider" aria-hidden="true">
+        <div class="woven-strip"></div>
+        <div class="garland-flowers">✿ ❦ ❀ ✦ ❀ ❦ ✿</div>
+      </div>
+
+      <!-- SECTION 8: CLOSING QUOTE & WAX SEAL FOOTER -->
+      <footer id="footer-section" class="section-block footer-section reveal-on-scroll">
+        <p class="closing-quote">“Two souls, one heart, one beautiful journey.”</p>
+        <div class="gold-hairline"></div>
+
+        <!-- Deep Red Circular Wax Seal -->
+        <div class="wax-seal-wrap" aria-hidden="true">
+          <svg class="wax-seal-svg" viewBox="0 0 110 110" fill="none">
+            <path
+              d="M55 6c7 0 12 4 18 3s12 3 16 8 7 10 10 16 4 13 3 20 0 13-3 19-6 11-11 15-11 7-17 9-13 4-20 3-13-2-19-5-11-7-15-12-7-11-9-17-3-13-1-20 3-13 7-18 9-10 15-13 13-5 19-6 10-2 17-2Z"
+              fill="url(#waxGrad)"
+              stroke="#5c0d1b"
+              stroke-width="2"
+            />
+            <circle cx="55" cy="55" r="36" stroke="#c8963e" stroke-width="1.4" stroke-dasharray="3 2" opacity="0.7" />
+            <circle cx="55" cy="55" r="31" fill="#701222" stroke="#d4a554" stroke-width="1.2" />
+            <text
+              x="55"
+              y="62"
+              text-anchor="middle"
+              fill="#f8e1a8"
+              font-family="'Playfair Display', 'Cormorant Garamond', serif"
+              font-size="22"
+              font-weight="600"
+              id="wax-monogram-text"
+            >
+              A &amp; S
+            </text>
+            <defs>
+              <radialGradient id="waxGrad" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(42 36) rotate(52) scale(72)">
+                <stop stop-color="#a81d34" />
+                <stop offset="0.65" stop-color="#7c1224" />
+                <stop offset="1" stop-color="#4e0814" />
+              </radialGradient>
+            </defs>
+          </svg>
+        </div>
+
+        <p class="footer-couple-script">
+          <span data-field="groomFirst">Ankan</span> &amp; <span data-field="brideFirst">Silky</span>
+        </p>
+        <p class="footer-ornament" aria-hidden="true">❦ ✿ ❦</p>
+        <p class="footer-thanks">“Thank You for Being Part of Our Celebration”</p>
+        <p class="footer-date" id="footer-date-text">Mon, 22 Feb 2027 • Wedding</p>
+        <p class="footer-venue" data-field="mainVenue">JN Palace, Ghatsila</p>
+        <p class="footer-venue">Wed, 24 Feb 2027 • Reception • Pride Plaza, Kolkata</p>
+        <p class="footer-brand">✦ Wedding &amp; Reception Invitation ✦</p>
+      </footer>
+    </div>
+  </main>
+
+  <!-- Fullscreen Polaroid Lightbox Modal -->
+  <div id="lightbox-modal" class="lightbox-modal" hidden role="dialog" aria-modal="true" aria-label="Photo gallery">
+    <button id="lightbox-close" class="lightbox-close" type="button" aria-label="Close">×</button>
+    <button id="lightbox-prev" class="lightbox-nav lightbox-prev" type="button" aria-label="Previous photo">‹</button>
+    <figure class="lightbox-figure">
+      <img id="lightbox-img" alt="" class="lightbox-img" />
+      <figcaption id="lightbox-caption" class="lightbox-caption"></figcaption>
+    </figure>
+    <button id="lightbox-next" class="lightbox-nav lightbox-next" type="button" aria-label="Next photo">›</button>
+    <div id="lightbox-counter" class="lightbox-counter">1 / 4</div>
+  </div>
+
+  <!-- Customize Template Modal -->
+  <div id="customize-modal" class="customize-modal" hidden role="dialog" aria-modal="true" aria-label="Customize Invitation">
+    <div class="customize-dialog">
+      <div class="customize-header">
+        <h3>Customize Invitation Details</h3>
+        <button id="customize-close" type="button" class="customize-close-btn" aria-label="Close">×</button>
+      </div>
+      <form id="customize-form" class="customize-form">
+        <div class="form-two-col">
+          <label class="form-label">
+            Groom Name
+            <input type="text" id="cust-groom" class="form-input" value="Ankan Paul" />
+          </label>
+          <label class="form-label">
+            Bride Name
+            <input type="text" id="cust-bride" class="form-input" value="Silky Bose" />
+          </label>
+        </div>
+        <label class="form-label">
+          Groom Parents
+          <input type="text" id="cust-groom-parents" class="form-input" value="Late Mr. Ramendra Narayan Paul &amp; Mrs. Namita Paul" />
+        </label>
+        <label class="form-label">
+          Bride Parents
+          <input type="text" id="cust-bride-parents" class="form-input" value="Mr. Shyamal Kr. Bose &amp; Mrs. Srabani Bose" />
+        </label>
+        <div class="form-two-col">
+          <label class="form-label">
+            Wedding Date
+            <input type="date" id="cust-date" class="form-input" value="2027-02-22" />
+          </label>
+          <label class="form-label">
+            Wedding Venue
+            <input type="text" id="cust-venue" class="form-input" value="JN Palace, Ghatsila" />
+          </label>
+        </div>
+        <label class="form-label">
+          Hashtag
+          <input type="text" id="cust-hashtag" class="form-input" value="#ForeverTogether" />
+        </label>
+        <div class="customize-actions">
+          <button type="button" id="cust-reset-btn" class="cust-secondary-btn">Reset Defaults</button>
+          <button type="submit" class="cust-primary-btn">Apply Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    crossorigin=""
+  ></script>
+  <script src="app.js"></script>
+</body>
+</html>
